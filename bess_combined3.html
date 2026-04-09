@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Return Development — Top 15 BESS Stations 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--dk:#162645;--md:#203765;--gn:#67A441;--gl:#A3D087;--gp:#C9E3B8;--gg:#E2F0D9;--gr:#F4F4F4;--bd:#E0E0E0;--tx:#1a1a1a;--mu:#666;--wh:#fff;--fh:'Space Grotesk',sans-serif;--fb:'Work Sans',sans-serif}
+body{background:#d8d8d8;font-family:var(--fb);display:flex;flex-direction:column;align-items:center;padding:20px 12px;min-height:100vh}
+.wrap{width:100%;max-width:980px}
+.topnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.nb{background:var(--dk);color:#fff;border:none;border-radius:5px;padding:8px 18px;font-family:var(--fb);font-size:13px;font-weight:500;cursor:pointer}
+.nb:hover{background:var(--md)}
+.nb:disabled{background:#bbb;cursor:default}
+.ctr{flex:1;text-align:center;font-size:12px;color:#555}
+
+/* All slides hidden by default */
+.slide{width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--wh);box-shadow:0 3px 24px rgba(0,0,0,0.16);display:none;flex-direction:column;position:relative}
+.slide.on{display:flex}
+.slide.on > *{flex-shrink:0}
+.slide.on > .s3col{flex:1;flex-shrink:1}
+.slide.on > .map-body{flex:1;flex-shrink:1}
+.slide.on > .cs-body{flex:1;flex-shrink:1}
+
+/* Quick nav */
+.qnav{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;justify-content:center}
+.qb{background:#fff;color:var(--mu);border:1px solid var(--bd);border-radius:3px;padding:2px 6px;font-size:8.5px;cursor:pointer;font-family:var(--fb)}
+.qb.act{background:var(--dk);color:#fff;border-color:var(--dk)}
+.kbd{text-align:center;font-size:10px;color:#aaa;margin-top:7px}
+
+/* Shared header */
+.sh{padding:14px 26px 11px;background:var(--dk);position:relative;overflow:hidden;flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between}
+.sh-ac{position:absolute;right:0;top:0;height:100%;width:28%;background:var(--gn);opacity:0.12;clip-path:polygon(25% 0,100% 0,100% 100%,0 100%)}
+.sh-ey{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gl);margin-bottom:3px;font-weight:600;position:relative}
+.sh-ti{font-family:var(--fh);font-size:20px;font-weight:700;color:#fff;line-height:1;position:relative}
+.sh-su{font-size:10.5px;color:rgba(255,255,255,0.42);margin-top:3px;position:relative}
+.sc-bg{background:var(--gn);color:#fff;font-family:var(--fh);font-size:15px;font-weight:700;padding:6px 12px;border-radius:5px;text-align:center;position:relative;min-width:58px;flex-shrink:0}
+.sc-bg small{display:block;font-size:8px;letter-spacing:1px;text-transform:uppercase;font-weight:400;opacity:0.8;margin-bottom:1px}
+
+/* Footer */
+.ft{display:flex;justify-content:space-between;padding:4px 26px;background:var(--gr);border-top:1px solid var(--bd);flex-shrink:0}
+.ftb{font-family:var(--fh);font-size:8px;letter-spacing:1.5px;color:var(--dk);opacity:0.36;font-weight:700;text-transform:uppercase}
+.ftc{font-size:8px;color:#bbb}
+
+/* Cover */
+.cv-body{flex:1;background:var(--dk);position:relative;overflow:hidden;padding:48px 56px 36px;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.cv-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,0.04) 1px,transparent 1px);background-size:24px 24px}
+.cv-ac{position:absolute;right:0;top:0;width:38%;height:100%;background:linear-gradient(135deg,rgba(103,164,65,0.2),rgba(163,208,135,0.06))}
+.cv-ey{font-family:var(--fh);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gl);margin-bottom:24px;position:relative}
+.cv-bd{display:inline-block;background:rgba(163,208,135,0.15);border:1px solid rgba(163,208,135,0.28);color:var(--gl);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:4px 12px;border-radius:3px;margin-bottom:14px;position:relative}
+.cv-ti{font-family:var(--fh);font-size:34px;font-weight:700;color:#fff;line-height:1.15;margin-bottom:10px;position:relative}
+.cv-ti em{color:var(--gl);font-style:normal}
+.cv-su{font-size:13px;color:rgba(255,255,255,0.48);line-height:1.65;max-width:480px;position:relative}
+.cv-mt{display:flex;gap:28px;padding-top:28px;border-top:1px solid rgba(255,255,255,0.1);position:relative}
+.cv-mi label{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.28);display:block;margin-bottom:3px}
+.cv-mi span{font-size:12px;font-weight:500;color:rgba(255,255,255,0.68)}
+
+/* Generic content body */
+.cs-body{flex:1;padding:14px 26px 12px;overflow:hidden;display:flex;gap:0}
+.tblock{font-size:10px;color:#2a2a2a;line-height:1.65;overflow:hidden}
+.tblock.sm{font-size:9.5px;line-height:1.6}
+.tblock strong{font-weight:600;color:var(--dk)}
+.sc-card{background:var(--gr);border-radius:6px;padding:14px 14px 12px}
+.sc-num{font-family:var(--fh);font-size:24px;font-weight:700;color:var(--dk);line-height:1}
+.sc-num em{color:var(--gn);font-style:normal}
+.sc-lbl{font-size:10px;color:var(--mu);margin-top:4px;line-height:1.4}
+
+/* Station slides */
+.s3col{flex:1;display:grid;grid-template-columns:1fr 1fr 185px;min-height:0;overflow:hidden}
+.sc1{padding:10px 12px 10px 26px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--bd);overflow:hidden;min-height:0}
+.sc2{padding:10px 12px 10px 14px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--bd);overflow:hidden;min-height:0}
+.sc3{padding:10px 12px;display:flex;flex-direction:column;gap:7px;overflow:hidden;min-height:0}
+.mrow{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.mb{background:var(--gr);border-radius:4px;padding:8px 8px 6px}
+.mv{font-family:var(--fh);font-size:13px;font-weight:700;color:var(--dk);line-height:1}
+.ml{font-size:8px;text-transform:uppercase;letter-spacing:.6px;color:var(--mu);margin-top:2px}
+.slbl{font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:var(--dk);font-weight:600;margin-bottom:4px}
+.wlist{display:flex;flex-direction:column;gap:2px}
+.wi{display:flex;align-items:center;gap:5px;font-size:9.5px}
+.wd{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.wd.op{background:var(--gn)}.wd.bu{background:var(--gl)}.wd.pl{background:var(--gp);border:1px solid var(--gl)}.wd.su{background:#f5a623}
+.wn{flex:1;color:var(--tx)}.wm{font-weight:600;color:var(--dk);font-size:9px}.wy{color:#bbb;font-size:8.5px}
+.wtot{font-size:9px;font-weight:600;color:var(--gn);margin-top:3px}
+.wleg{display:flex;gap:7px;margin-bottom:3px}
+.wli{display:flex;align-items:center;gap:3px;font-size:8px;color:#999}
+.hbl{background:var(--dk);border-radius:4px;padding:8px 11px}
+.hlbl{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.38);margin-bottom:2px}
+.hval{font-family:var(--fh);font-size:12px;font-weight:700;color:var(--gl)}
+.ctag{display:inline-block;background:var(--gg);color:var(--gn);font-size:8px;letter-spacing:1px;text-transform:uppercase;font-weight:600;padding:2px 8px;border-radius:3px}
+.grnbox{background:var(--gg);border-left:3px solid var(--gn);border-radius:0 4px 4px 0;padding:7px 10px;font-size:9px;color:#1e3a0f;line-height:1.5}
+.grnbox strong{display:block;font-size:7.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--gn);font-weight:600;margin-bottom:2px}
+.blubox{background:#eef2ff;border-left:3px solid var(--md);border-radius:0 4px 4px 0;padding:7px 10px;font-size:9px;color:#1a2a4a;line-height:1.5}
+.blubox strong{display:block;font-size:7.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--md);font-weight:600;margin-bottom:2px}
+.ambbox{background:#fff8e8;border-left:3px solid #c8900a;border-radius:0 4px 4px 0;padding:7px 10px;font-size:9px;color:#4a3200;line-height:1.5}
+.ambbox strong{display:block;font-size:7.5px;text-transform:uppercase;letter-spacing:.8px;color:#c8900a;font-weight:600;margin-bottom:2px}
+.srcbl{border-top:1px solid var(--bd);padding-top:5px;margin-top:2px}
+.srclbl{font-size:7.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);margin-bottom:3px;font-weight:600}
+.srci{font-size:8px;color:var(--mu);line-height:1.4;margin-bottom:1px}
+
+/* Map slide */
+.map-body{flex:1;display:grid;grid-template-columns:1fr 195px;min-height:0;overflow:hidden}
+#map{width:100%;height:100%}
+.map-side{padding:10px 11px;display:flex;flex-direction:column;gap:6px;overflow:hidden;background:#fafafa;border-left:1px solid var(--bd)}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.map-hbl{background:var(--dk);border-radius:4px;padding:7px 10px}
+.map-hlbl{font-size:7.5px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.38);margin-bottom:2px}
+.map-hval{font-family:var(--fh);font-size:9.5px;font-weight:700;color:var(--gl);line-height:1.4}
+.mbox-g{background:var(--gg);border-left:3px solid var(--gn);border-radius:0 4px 4px 0;padding:6px 9px;font-size:8px;color:#1e3a0f;line-height:1.5}
+.mbox-g strong{display:block;font-size:7px;text-transform:uppercase;letter-spacing:.8px;color:var(--gn);font-weight:600;margin-bottom:2px}
+.mbox-b{background:#eef2ff;border-left:3px solid var(--md);border-radius:0 4px 4px 0;padding:6px 9px;font-size:8px;color:#1a2a4a;line-height:1.5}
+.mbox-b strong{display:block;font-size:7px;text-transform:uppercase;letter-spacing:.8px;color:var(--md);font-weight:600;margin-bottom:2px}
+.tog-btn{font-family:var(--fb);font-size:10px;font-weight:500;padding:5px 12px;border-radius:4px;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.tog-btn.off{opacity:0.35}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topnav">
+  <button class="nb" id="pb" onclick="go(-1)" disabled>← Vorige</button>
+  <span class="ctr" id="ct"></span>
+  <button class="nb" id="nb2" onclick="go(1)">Volgende →</button>
+</div>
+
+<div id="slideContainer"></div>
+
+<div class="qnav" id="qnav"></div>
+<div class="kbd">Pijltoetsen ← → of knoppen om te navigeren</div>
+
+</div><!-- /wrap -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const D=[
+{rank:1,name:"Maasvlakte",prov:"Zuid-Holland",kv:"380 kV",score:"10/10",status:"Critical",pipeline:"Uitzonderingspositie — geen wachtrij",wl:"2.068 MW",piek:"244 MW",flex:"600 MW",hz:"tot 2030",cluster:"Offshore HVDC-aanlandpunt",
+wind:[{n:"Hollandse Kust Zuid",m:"1.500 MW",y:"2023",t:"op"},{n:"IJmuiden Ver Beta (HVDC 525 kV)",m:"2.000 MW",y:"2028",t:"bu"},{n:"IJmuiden Ver Gamma (HVDC 525 kV)",m:"2.000 MW",y:"2029",t:"pl"},{n:"Nederwiek 2 (HVDC 525 kV)",m:"2.000 MW",y:"2030",t:"pl"}],
+wtot:"7.500 MW totaal aanlandvermogen",
+col1:"<strong>Stationsstructuur:</strong> Het bestaande station Maasvlakte (Coloradoweg) laat geen nieuwe aansluitingen meer toe. TenneT bouwt nieuw 380 kV GIS-station Amaliahaven. Ingebruikname verwacht eind 2026. Locatie: Dardanellenstraat / Prinses Amaliahaven, circa 700 meter van het huidige station. Aannemer: SPIE (eerste paal 23 sep. 2024).<br><br><strong>HVDC-techniek:</strong> De drie verbindingen (IJmuiden Ver Beta/Gamma, Nederwiek 2) werken op 525 kV gelijkstroom — wereldwijd eerste toepassing op deze schaal. Elke conversiestap creëert spanningsfluctuaties waarvoor BESS technisch noodzakelijk is als voltage buffer.",
+col2:"<strong>Congestiedynamiek:</strong> TenneT/Stedin herijkingsrapport okt. 2025: wachtlijst steeg van 426 MW (2023) naar 2.068 MW (2025). Zonder aanvullende maatregelen stijgt de piek overbelasting van 31 MW (2026) naar 244 MW (2029).<br><br><strong>Industriele context:</strong> HyCC H2Next elektrolyzer gepland Maasvlakte II. Shell Energy & Chemicals Park. Porthos CCS. Structurele flexibele grootverbruikers als CSP-partner naast BESS.",
+grnbox:"<strong>Marktpositie:</strong> Return Congestiescan: 'Maasvlakte 380 & 150 — uitzonderingspositie: geen wachtrij.' Directe aansluitkans terwijl heel ZH op slot zit.",
+blubox:"<strong>BESS-logica:</strong> DC-converter balancering bij 525 kV HVDC is technisch verplicht. TenneT heeft BESS >70 MW expliciet noodzakelijk geacht (Positiepaper aug. 2024). Vier aanlandingen 2028–2030 = aaneengesloten contractbasis van minimaal 10 jaar.",
+ambbox:"<strong>Revenue drivers:</strong> (1) DC-converter balancering. (2) TDTR-korting ~65%. (3) Day-ahead arbitrage via HKZ 1.500 MW. (4) aFRR + FCR.",
+src:["TenneT Amaliahaven projectpagina sep. 2024","TenneT/Stedin Herijkingsrapport okt. 2025","Return Congestiescan Analysis"]},
+
+{rank:2,name:"Eemshaven",prov:"Groningen",kv:"380 kV",score:"10/10",status:"Critical",pipeline:"Project Ursa (Return CSC-pilot) + aanvraag ingediend",wl:"1.100 MW",piek:"200 MW",flex:"700 MW",hz:"tot 2032",cluster:"Offshore HVDC-aanlandpunt",
+wind:[{n:"Gemini",m:"600 MW",y:"2017",t:"op"},{n:"Ten Noorden v/d Wadden",m:"700 MW",y:"ca. 2030",t:"bu"},{n:"Doordewind 1 (HVDC)",m:"2.000 MW",y:"ca. 2032",t:"pl"},{n:"Doordewind 2 (HVDC)",m:"2.000 MW",y:"ca. 2033",t:"pl"},{n:"SolarFields",m:"75 MWp",y:"2020",t:"su"},{n:"Noord-Groningen",m:"250 MWp",y:"2027",t:"su"}],
+wtot:"5.300 MW offshore wind + 325 MWp zon",
+col1:"<strong>Doordewind-zone:</strong> Hitachi Energy/Petrofac bouwt Doordewind 1+2 HVDC-converterstations (2×2 GW, 525 kV, commissioning 2032/2033). TenneT investeert ~€500 mln t/m 2035 in netinfrastructuur Eemshaven. De twee kabels vereisen DC-converter balancering identiek aan Maasvlakte — technisch noodzakelijk bij elke wijziging in windinvoeding.<br><br><strong>Offshore context:</strong> Gemini (600 MW, operationeel 2017) en Ten Noorden van de Wadden (700 MW, ca. 2030) geven een brede aanlandingshistorie op dit station.",
+col2:"<strong>Stationsdata:</strong> Flex vraag 700 MW = hoogste van alle geanalyseerde stations. RWE bracht 35 MW BESS operationeel in Eemshaven maart 2025 — kleinschalig marktvalidatieproject.<br><br><strong>Industriele flexpartners:</strong> Nouryon, Dow en Yara aanwezig als grote industriele stroomafnemers met H2-transitieambities. Kunnen als CSP-partner fungeren: flexibel verbruik tegen vergoeding op piekmomenten.",
+grnbox:"<strong>Return intern:</strong> Project Ursa = Return's CSC-pilot op Eemshaven 380 kV. Wachtrijprioritering aangevraagd als congestieverzachter (jan. 2026). Strategische prioriteit #1 in NL.",
+blubox:"<strong>BESS-logica:</strong> Doordewind 1+2 (4.000 MW, 2032/2033) vereisen HVDC-converter balancering. Flex vraag 700 MW toont dat TenneT actief aanvullende BESS-partijen zoekt.",
+ambbox:"<strong>Revenue drivers:</strong> (1) CSC-pilot Ursa — vaste beschikbaarheidsvergoeding. (2) TDTR-korting. (3) Vattenfall-tolling als revenue-structuurmodel. (4) aFRR/FCR + day-ahead.",
+src:["GIGA Storage financial close jun. 2025","GIGA Storage / Vattenfall tolling dec. 2025","Return Program Bankable Netcapaciteit v5 — Project Ursa"]},
+
+{rank:3,name:"Borssele / Sloegebied",prov:"Zeeland",kv:"380 kV",score:"10/10",status:"Critical (incl. wind)",pipeline:"Geen actieve Return-aanvraag",wl:"300 MW",piek:"60 MW",flex:"300 MW",hz:"Structureel door HVDC 2029–2030",cluster:"Offshore HVDC-aanlandpunt",
+wind:[{n:"Borssele I & II",m:"752 MW",y:"2020",t:"op"},{n:"Borssele III & IV",m:"731 MW",y:"2021",t:"op"},{n:"IJmuiden Ver Alpha (HVDC 525 kV)",m:"2.000 MW",y:"2029",t:"bu"},{n:"Nederwiek 1 (HVDC 525 kV)",m:"2.000 MW",y:"2030",t:"pl"}],
+wtot:"5.483 MW totaal — 1.483 MW reeds operationeel",
+col1:"<strong>Operationeel windvolume:</strong> Borssele I & II (752 MW, 2020) en III & IV (731 MW, 2021) genereren dagelijks structurele intermittentiepatronen voor day-ahead arbitrage.<br><br><strong>HVDC-uitbreiding:</strong> IJmuiden Ver Alpha (2.000 MW, 2029) en Nederwiek 1 (2.000 MW, 2030) — Hitachi Energy/Petrofac. TenneT voltooide 380 kV-verbinding Borssele–Rilland in 2025.",
+col2:"<strong>Locatie:</strong> Industrieterrein Sloegebied biedt beschikbare kavels direct naast het station — elimineert de grondvergunningsfase van 2–3 jaar.<br><br><strong>BESS-kans:</strong> Basiscongestiescore 6/10 — congestie overwegend wind-gedreven. BESS-kans ligt in DC-converter balancering en AC-side curtailment, niet in peak-shaving.",
+grnbox:"<strong>Return intern:</strong> Geen actieve aanvraag. Kavelbeschikbaarheid Sloegebied biedt een concrete aansluitkans.",
+blubox:"<strong>BESS-logica:</strong> Twee 2 GW HVDC-kabels (2029/2030) maken DC-converter balancering noodzakelijk. 1.483 MW operationele wind = directe arbitrage-basis.",
+ambbox:"<strong>Revenue drivers:</strong> (1) DC-converter balancering. (2) Day-ahead arbitrage operationele wind. (3) TDTR-contract 380 kV. (4) aFRR/FCR.",
+src:["TenneT offshore projectenpagina Borssele","TenneT Borssele–Rilland 380 kV persbericht 2025"]},
+
+{rank:4,name:"Dodewaard",prov:"Gelderland",kv:"380 kV",score:"9/10",status:"Critical",pipeline:"Geen Return-aanvraag",wl:"2.250 MW",piek:"250 MW",flex:"600 MW",hz:"tot 2033–2035",cluster:"Industriele congestiehub — FGU",
+wind:[],wtot:"Geen offshore — centraal NL knooppunt",
+col1:"<strong>FGU-netstructuur:</strong> Totaal gecontracteerd 5.600 MW, totaal beschikbaar 3.350 MW — volledig vergeven. Oplossing: vier deelnetten. Uitbreiding nodig van Lelystad, Dodewaard, Doetinchem, Breukelen-Kortrijk en nieuw station Utrecht Noord.<br><br><strong>Uitbreidingsstatus:</strong> TenneT verving H1 2025 drie enkelfase transformatoren uit 1968 door één megatransformator. 380 kV-verbinding Dodewaard–Doetinchem (42 km) opgewaardeerd 2028–2030.",
+col2:"<strong>Vertraging en urgentie:</strong> TenneT jun. 2025: oplevering FGU-deelnetten verschoven van 2029 naar 2033, worst-case 2035. Oorzaak: Utrecht Noord-station vertraagd door locatieproblemen.<br><br><strong>Status:</strong> Dodewaard aangemerkt als nMIEK-project — hoogste nationale prioriteit. Gemeente Neder-Betuwe: inloopbijeenkomst jun. 2025 over omgevingsplanwijziging.",
+grnbox:"<strong>Return intern:</strong> Congestieperiode tot 2033–2036. Geen Return-aanvraag aanwezig.",
+blubox:"<strong>BESS-logica:</strong> Langste congestiehorizon + grootste wachtlijst = ideale combinatie voor langlopende bankable contracten. Vertragingen vergroten urgentie voor BESS als overbruggingsoplossing.",
+ambbox:"<strong>Revenue drivers:</strong> (1) Peak-shaving (250 MW piek). (2) mFRR op industriele vraagpieken Gelderland. (3) TDTR-contract. (4) aFRR.",
+src:["TenneT projectpagina Dodewaard-Doetinchem","TenneT Nieuwsbrief Netcongestie jun. 2025","Gelderland Statenbrief netcongestie dec. 2025"]},
+
+{rank:5,name:"Geertruidenberg",prov:"Noord-Brabant",kv:"380 kV",score:"10/10",status:"Critical",pipeline:"Actieve aanvraag — Geertruidenberg Zuid IBN 2026",wl:"1.200 MW",piek:"190 MW",flex:"450 MW",hz:"tot 2027 + HVDC ca. 2032",cluster:"Toekomstig HVDC-aanlandpunt",
+wind:[{n:"Nederwiek 3 (HVDC 525 kV)",m:"2.000 MW",y:"ca. 2032",t:"pl"},{n:"Midden-Brabant zonnecluster",m:"180 MWp",y:"2027",t:"su"}],
+wtot:"2.000 MW gepland offshore via Nederwiek 3",
+col1:"<strong>Amercentrale-terrein:</strong> Voormalige kolencentrale Nuon/Vattenfall — beschikbare opstalruimte met bestaande 380 kV-netaansluiting. Grondvergunningsfase geëlimineerd. Industrieel bestemd.<br><br><strong>Netuitbreidingen:</strong> Extra transformator 2026: +200 MW. Tilburg De Spinder (oplevering 2027): +405 MW additioneel.",
+col2:"<strong>HVDC Nederwiek 3:</strong> TenneT heeft Nederwiek 3 (2.000 MW, 525 kV HVDC) gepland bij Geertruidenberg of Moerdijk ca. 2031 — transformeert dit station naar HVDC-aanlandpunt identiek aan Borssele.<br><br><strong>Brabant-driehoek:</strong> Geertruidenberg + Eindhoven + Tilburg = 3.500 MW gecombineerde wachtlijst.",
+grnbox:"<strong>Return intern:</strong> 'Geertruidenberg Zuid — Enexis DSO — IBN 2026.' Aanvraag voor congestieaankondiging — gunstige wachtrijpositie.",
+blubox:"<strong>BESS-logica:</strong> Nu: congestion service 1.200 MW + peak-shaving 190 MW. Na 2031: DC-converter balancering Nederwiek 3. Amercentrale = laagste capex top-5.",
+ambbox:"<strong>Revenue drivers:</strong> (1) CSP-contract Brabant-wachtlijst. (2) Amercentrale verlaagt projectkosten. (3) Na 2031: DC-converter balancering. (4) TDTR-contract.",
+src:["Return Congestiescan — Geertruidenberg Zuid","TenneT offshore portfolio — Nederwiek 3","Enexis congestie-uitkomst Brabant 2025"]},
+
+{rank:6,name:"Eindhoven",prov:"Noord-Brabant",kv:"380 kV",score:"9/10",status:"Critical",pipeline:"Geen Return-aanvraag — Brabant-portfolio strategie",wl:"1.400 MW",piek:"220 MW",flex:"500 MW",hz:"tot 2027",cluster:"Industriele congestiehub — Brainport",
+wind:[{n:"Zonnepark Cranendonck",m:"85 MWp",y:"2021",t:"su"}],
+wtot:"Geen offshore — Brainport industriele vraaggroei dominant",
+col1:"<strong>Brainport-cluster:</strong> ASML investeert €9 miljard in campusuitbreiding (2024–2028). NXP, Philips en groeiend datacentercluster drijven structurele stroomvraagtoename.<br><br><strong>Nationale prioritering:</strong> EZK erkende Brainport als nationaal strategisch cluster (EU Chips Act). Congestie op dit station heeft politieke dimensie.",
+col2:"<strong>Netontlasting:</strong> Tilburg De Spinder (oplevering 2027): +405 MW maar absorbeert ASML-vraaggroei niet volledig. Wachtlijst 1.400 MW structureel.<br><br><strong>Flexvraag:</strong> 500 MW = op twee na hoogste van alle 15 stations. TenneT heeft hier sterke prikkel voor CSP-contracten vanwege nationale consequenties.",
+grnbox:"<strong>Return intern:</strong> Geen directe aanvraag. Brabant-driehoeksstrategie (Geertruidenberg + Eindhoven + Tilburg = 3.500 MW) intern uitgewerkt als portfoliobenadering.",
+blubox:"<strong>BESS-logica:</strong> Peak-shaving op industriele dagtoppieken (ASML). CSP-contract met Brainport als nationaal strategisch argument richting TenneT.",
+ambbox:"<strong>Revenue drivers:</strong> (1) Industriele peak-shaving (220 MW). (2) CSP-contract Brabant-portfolio. (3) Day-ahead arbitrage chipsindustrie-piekpatroon. (4) mFRR.",
+src:["ASML investor presentatie 2024","ENTSO-E Adequacy Outlook ERAA 2024","Enexis transportschaarste FAQ Noord-Brabant"]},
+
+{rank:7,name:"Beverwijk / Wijk aan Zee",prov:"Noord-Holland",kv:"380 kV",score:"10/10",status:"Critical",pipeline:"Geen Return-aanvraag",wl:"400 MW",piek:"100 MW",flex:"300 MW",hz:"tot 2027",cluster:"Offshore AC-aanlandpunt",
+wind:[{n:"Hollandse Kust Noord",m:"759 MW",y:"2023",t:"op"},{n:"Hollandse Kust West Alpha",m:"700 MW",y:"2024",t:"op"},{n:"Hollandse Kust West Beta",m:"760 MW",y:"2027",t:"bu"}],
+wtot:"2.219 MW totaal offshore wind",
+col1:"<strong>Aanlandingsinfrastructuur:</strong> HKN (759 MW, 2023), HKW Alpha (700 MW, 2024), HKW Beta (760 MW, 2027) via Velsen-Noord. 380 kV-verbinding Velsen–Beverwijk–Oterleek gereed 2027.<br><br><strong>Tata Steel DRI-transitie:</strong> Conversie naar Direct Reduced Iron vergroot lokale vraagdruk structureel.",
+col2:"<strong>Window 2024–2027:</strong> Drie windparken komen achtereenvolgens in bedrijf terwijl het net nog niet optimaal is uitgebreid.<br><br><strong>AC vs. HVDC:</strong> AC-aanlandingen geven andere BESS-toepassingen: curtailment-absorptie, frequency response, voltage support. Kleinere systemen proportioneel — lagere drempel voor eerste project.",
+grnbox:"<strong>Return intern:</strong> Geen directe pipeline-positie. HKW Beta (2027) geeft duidelijk window voor contractering.",
+blubox:"<strong>BESS-logica:</strong> 2.219 MW offshore wind concentreert structurele intermittentie op één station. AC-side frequency support en curtailment-absorptie.",
+ambbox:"<strong>Revenue drivers:</strong> (1) AC-side frequency support. (2) Curtailment-absorptie HKN + HKW. (3) Tata Steel als industriele CSP-partner. (4) TDTR-contract.",
+src:["TenneT informatie HKN/HKW","Tata Steel NL DRI verduurzamingsplan","TenneT offshore projectenportfolio 2025"]},
+
+{rank:8,name:"Diemen",prov:"Noord-Holland",kv:"380 kV",score:"9/10",status:"Critical",pipeline:"Geen Return-aanvraag",wl:"700 MW",piek:"150 MW",flex:"450 MW",hz:"tot 2029",cluster:"Industriele congestiehub — Amsterdam",
+wind:[],wtot:"Geen offshore — Amsterdam-metropoolregio",
+col1:"<strong>Stationsrol:</strong> Amsterdam-hub voor ArenA-district, Schiphol en hyperscale datacenters. Datacentermarkt groeit met meer dan 500 MW per jaar (JLL 2025) — Microsoft, Google en Equinix zijn de grootste afnemers.<br><br><strong>Netuitbreiding:</strong> Nieuw 380 kV-station A9-Zuid (Vijfhuizen) gepland voor 2029 als structurele oplossing.",
+col2:"<strong>CSP-aggregatie:</strong> Hyperscale datacenters beschikken over grote UPS-systemen die als virtueel CSP-supplement kunnen fungeren. BESS als intermediaire buffer tussen station en geaggregeerd datacentervermogen.<br><br><strong>CMO dec. 2024:</strong> Noord-Holland: geen ruimte voor nieuwe grootverbruikers in groot deel provincie tot 2034.",
+grnbox:"<strong>Return intern:</strong> Geen pipeline-positie. BESS met datacenter-aggregatie CSP-propositie als eerste op dit station. Amsterdam strategisch voor NL-portfolio.",
+blubox:"<strong>BESS-logica:</strong> Vraaggestuurde congestie. Peak-shaving dagtoppieken datacenters. Verlichting 2029 = vijf jaar primaire contractduur.",
+ambbox:"<strong>Revenue drivers:</strong> (1) Peak-shaving industriele dagtoppieken. (2) CSP-aggregatie datacenters. (3) aFRR/FCR. (4) TDTR-contract.",
+src:["JLL European Data Centre Report 2025","Stedin / TenneT CMO Noord-Holland dec. 2024"]},
+
+{rank:9,name:"Krimpen a/d IJssel",prov:"Zuid-Holland",kv:"380 kV",score:"9/10",status:"Critical",pipeline:"Aanvraag Alblasserwaard-corridor aanwezig",wl:"800 MW",piek:"120 MW",flex:"400 MW",hz:"tot 2028",cluster:"Industriele congestiehub — ZH-corridor",
+wind:[],wtot:"Geen direct offshore — Rotterdam–Randstad corridor",
+col1:"<strong>ZH-congestiekaart:</strong> Zuid-Holland volledig in congestie voor afname (dec. 2024). Krimpen is het schakelstation in de corridor tussen Maasvlakte, Europoort en de Randstad.<br><br><strong>Corridorlogica:</strong> BESS op Krimpen ontlast niet alleen dit station maar verlicht de transportstroom van Maasvlakte richting de Randstad als geheel.",
+col2:"<strong>Portfolio-aanpak:</strong> Krimpen kan in een TDTR-portfoliocontract worden gecombineerd met Maasvlakte (1) of Europoort (10). TenneT geeft voorkeur aan portfolio-aanvragen.<br><br><strong>Horizon 2028:</strong> Kortere contractduur maar verlengbaar via combinatie met een tweede station.",
+grnbox:"<strong>Return intern:</strong> Aanvraag Alblasserwaard West ingediend voor de congestieaankondiging — gunstige wachtrijpositie.",
+blubox:"<strong>BESS-logica:</strong> Corridor-BESS verlicht de gehele ZH-stroomring. Portfolio-TDTR met Maasvlakte of Europoort = langere gewogen contractduur.",
+ambbox:"<strong>Revenue drivers:</strong> (1) Corridor peak-shaving. (2) CSP-contract ZH-ring gecombineerd met Maasvlakte. (3) aFRR/FCR.",
+src:["TenneT congestieonderzoek Zuid-Holland dec. 2025","Return Congestiescan Analysis — Alblasserwaard"]},
+
+{rank:10,name:"Europoort (150 kV)",prov:"Zuid-Holland",kv:"150 kV",score:"9/10",status:"Critical",pipeline:"Aanvraag na congestieaankondiging — wachtrij",wl:"1.200 MW",piek:"180 MW",flex:"500 MW",hz:"tot 2032",cluster:"Waterstof- en transitiehub",
+wind:[],wtot:"Geen offshore — H2-elektrificatie Rotterdam haven",
+col1:"<strong>Industriele transitie Rotterdam haven:</strong> HyCC H2Next elektrolyzer gepland Maasvlakte II. Shell Energy & Chemicals Park. Porthos CCS (2,5 Mton/jaar). Grote flexibele stroomverbruikers als CSP-partner.<br><br><strong>Stationsvervanging:</strong> Huidig 150 kV-station wordt vervangen door nieuw 380 kV-station (gepland 2032–2035).",
+col2:"<strong>New Energy Taskforce:</strong> TenneT, Havenbedrijf Rotterdam, Stedin en Deltalinqs werken samen. Direct institutioneel toegangspunt voor Return.<br><br><strong>TenneT/Stedin okt. 2025:</strong> 'Structurele verlichting volgt pas als het nieuwe 380 kV-station over zeven jaar in gebruik is.'",
+grnbox:"<strong>Return intern:</strong> Aanvraag na congestieaankondiging — wachtrij tot 2032–2035. Strategie via New Energy Taskforce bepalen.",
+blubox:"<strong>BESS-logica:</strong> Langste congestiehorizon ZH-stations. Elektrolyzers ideale CSP-partner: volledig regelbaar, schakelend in seconden.",
+ambbox:"<strong>Revenue drivers:</strong> (1) H2-elektrolyzer flex-aggregatie. (2) Congestion service 1.200 MW wachtlijst. (3) TDTR-contract 150 kV. (4) New Energy Taskforce kanaal.",
+src:["Stedin Rotterdam havengebied transportschaarste 2025","TenneT/Stedin herijkingsrapport okt. 2025"]},
+
+{rank:11,name:"Lelystad",prov:"Flevoland",kv:"380 kV",score:"9/10",status:"Critical",pipeline:"Actieve aanvraag — Lely Larserringweg 150",wl:"700 MW",piek:"130 MW",flex:"420 MW",hz:"tot 2031–2035",cluster:"Officieel FGU-knelpuntstation",
+wind:[{n:"Zonnepark Zeewolde (gepland)",m:"200 MWp",y:"2026",t:"su"}],
+wtot:"Geen offshore — Flevoland zonne-energie dominant",
+col1:"<strong>Officieel knelpuntstation:</strong> TenneT, Liander en Stedin wezen Lelystad jun. 2025 formeel aan als een van drie kritieke knelpuntstations FGU-regio (naast Dodewaard en Doetinchem). Cruciaal voor opdeling FGU-net in vier deelnetten.<br><br><strong>Vertragingsdynamiek:</strong> Oplevering verschoven van 2029 naar 2033, worst-case 2035.",
+col2:"<strong>Zonne-energie dominant:</strong> Dagelijks piek-dal patroon = meest voorspelbare BESS use case in Nederland. Zonnepark Zeewolde (200 MWp, 2026) voegt significant volume toe.<br><br><strong>Return aanvraag:</strong> 'Lely Larserringweg 150 — IBN verwacht 2027–2029.' Aanvraag ingediend jun. 2023.",
+grnbox:"<strong>Return intern:</strong> Actieve aanvraag bij Lelystad Larserringweg. Officiële knelpuntstatus versterkt onderhandelingspositie.",
+blubox:"<strong>BESS-logica:</strong> Dagelijks zonnepiek-dal = meest voorspelbare curtailment-buffering. Officieel knelpunt = TenneT verplicht actief flexoplossingen te zoeken.",
+ambbox:"<strong>Revenue drivers:</strong> (1) Zonne-energie curtailment-buffering (200+ MWp). (2) FCR/aFRR. (3) TDTR als congestieverzachter. (4) Day-ahead arbitrage Flevoland.",
+src:["TenneT/Liander persbericht jun. 2025 — FGU knelpuntstations","Return Congestiescan Analysis — Lelystad"]},
+
+{rank:12,name:"Tilburg — De Spinder",prov:"Noord-Brabant",kv:"380 kV",score:"9/10",status:"Critical",pipeline:"Actieve aanvragen bij Tilburg West én Noord",wl:"900 MW",piek:"140 MW",flex:"350 MW",hz:"tot 2027",cluster:"Industriele congestiehub — Brabant-driehoek",
+wind:[{n:"Midden-Brabant zonnecluster",m:"180 MWp",y:"2027",t:"su"}],
+wtot:"Nieuw 380 kV-station in aanbouw",
+col1:"<strong>Station De Spinder:</strong> Nieuw 380 kV-station in aanbouw (Enexis/TenneT). Oplevering 2027: +405 MW additionele transportcapaciteit. BESS kan van begin af aan worden geïntegreerd in het stationsontwerp.<br><br><strong>Brabant-driehoek:</strong> Tilburg + Geertruidenberg + Eindhoven = 3.500 MW gecombineerde wachtlijst.",
+col2:"<strong>Congestie-status:</strong> TenneT bevestigde congestie voor Tilburg West en Noord. Return-aanvragen afhankelijk van nieuwe De Spinder-capaciteit 2027.<br><br><strong>Zon context:</strong> Midden-Brabant zonnecluster 180 MWp gepland 2027.",
+grnbox:"<strong>Return intern:</strong> Actieve aanvragen bij Tilburg West én Noord — versterkt de Brabant-portfolio-propositie richting TenneT.",
+blubox:"<strong>BESS-logica:</strong> Nieuw station = BESS-integratie in ontwerp = lagere capex. Brabant-portfolio (5+6+12) = 3.500 MW geïntegreerde oplossing.",
+ambbox:"<strong>Revenue drivers:</strong> (1) Congestion service Brabant-portfolio. (2) Peak-shaving (140 MW). (3) TDTR-contract De Spinder. (4) Brabant-driehoek als geïntegreerde TenneT-propositie.",
+src:["Return Congestiescan — Tilburg West & Noord","Enexis congestie-uitkomst Noord-Brabant 2025"]},
+
+{rank:13,name:"Delfzijl / Weiwerd",prov:"Groningen",kv:"380 kV",score:"10/10",status:"Critical (incl. wind)",pipeline:"Geen Return-aanvraag",wl:"800 MW",piek:"170 MW",flex:"600 MW",hz:"tot 2032",cluster:"Waterstof- en transitiehub",
+wind:[{n:"Sunport Delfzijl",m:"120 MWp",y:"2020",t:"su"}],
+wtot:"Indirect via Eemshaven-corridor + industrieel cluster",
+col1:"<strong>GIGA Leopard — de volledige deal:</strong> TDTR aug. 2024 + financial close jun. 2025 (~€300 mln, InfraVia) + Vattenfall tolling dec. 2025 (100 MW / 400 MWh, ingangsdatum 1 jan. 2028). Commissioning H2 2027. Volledig stack: TDTR + tolling + bankfinanciering = template voor Return.",
+col2:"<strong>Industriele cluster:</strong> Nouryon, Dow en Yara met H2-transitieambities. Flex vraag 600 MW gedreven door industriele vraagpieken.<br><br><strong>TenneT Kennissessie jan. 2025:</strong> 'This profile reduces congestion.' Direct bewijs voor CSC-aanvraag als congestieverzachter.",
+grnbox:"<strong>Return intern:</strong> Geen directe aanvraag. Vattenfall tollt 100 MW van de 300 MW Leopard — ruimte voor aanvullend project.",
+blubox:"<strong>BESS-logica:</strong> GIGA Leopard = directe NL-bewijs: TDTR + tolling + bankfinanciering = bankable op deze locatie.",
+ambbox:"<strong>Revenue drivers:</strong> (1) TDTR-contract (GIGA-precedent). (2) Tolling-offtake à la Vattenfall. (3) Industriele CSP-aggregatie. (4) aFRR/FCR.",
+src:["GIGA Storage financial close jun. 2025 + Vattenfall tolling dec. 2025","TenneT Kennissessie jan. 2025"]},
+
+{rank:14,name:"Meeden",prov:"Groningen",kv:"380 kV",score:"8/10",status:"Critical",pipeline:"Verwante aanvraag Veendam (deelnet Groningen West)",wl:"400 MW",piek:"100 MW",flex:"350 MW",hz:"tot 2032",cluster:"Zonne-energie hub — Centraal Groningen",
+wind:[{n:"Midden-Groningen",m:"130 MWp",y:"2019",t:"su"},{n:"Vlagtwedde",m:"110 MWp",y:"2021",t:"su"},{n:"Duurkenakker",m:"100 MWp",y:"2020",t:"su"}],
+wtot:"340 MWp operationeel zon — geen offshore",
+col1:"<strong>Zonneparkendichtheid:</strong> 340 MWp operationeel zon (Midden-Groningen 130 MWp, Vlagtwedde 110 MWp, Duurkenakker 100 MWp). Dagelijks structureel curtailment-patroon. Piek-dal ritme extreem voorspelbaar: goedkoop 10:00–15:00 uur.<br><br><strong>Horizon:</strong> Congestie aanhoudend tot 2032+.",
+col2:"<strong>Groningen-portfolio:</strong> Meeden geschikt als tweede Groningen-station naast Eemshaven (2) of Delfzijl (13). Drie stations binnen 30 km. Portfolio-TDTR over meerdere Groningen-stations geeft bredere oplossing.<br><br><strong>Return-aanvraag Veendam:</strong> Zelfde TenneT-deelnet Groningen West.",
+grnbox:"<strong>Return intern:</strong> Aanvraag bij Veendam — hetzelfde TenneT-deelnet als Meeden 380 kV. Meeden versterkt het regionale Groningen-portfolio.",
+blubox:"<strong>BESS-logica:</strong> 340 MWp zon + dagelijks curtailment-patroon + horizon 2032 = structureel voorspelbare arbitrage-basis.",
+ambbox:"<strong>Revenue drivers:</strong> (1) Curtailment-buffering 340 MWp zon. (2) Day-ahead arbitrage Groningen zon-gas spread. (3) FCR/aFRR. (4) TDTR.",
+src:["Return Congestiescan — Veendam/Groningen West","BESS Developer Map — Meeden 2025"]},
+
+{rank:15,name:"Doetinchem",prov:"Gelderland",kv:"380 kV",score:"9/10",status:"Critical",pipeline:"Geen Return-aanvraag — FGU-trio met Dodewaard en Lelystad",wl:"1.100 MW",piek:"180 MW",flex:"450 MW",hz:"tot 2033–2035",cluster:"Industriele congestiehub — FGU",
+wind:[],wtot:"Geen offshore — Achterhoek industriele vraaggroei",
+col1:"<strong>Derde FGU-knelpuntstation:</strong> TenneT, Liander en Stedin wezen Doetinchem jun. 2025 formeel aan als derde kritiek knelpuntstation FGU-regio. De 380 kV-verbinding Dodewaard–Doetinchem (42 km, 104 masten) wordt opgewaardeerd 2028–2030 als directe koppeling.<br><br><strong>Netstructuur:</strong> Doetinchem is het oostelijke ankerpunt van het FGU-deelnet Achterhoek — een voorwaarde voor het zelfstandig functioneren van dit deelnet.",
+col2:"<strong>Vertragingsdynamiek:</strong> Zelfde FGU-vertragingslogica als Dodewaard: congestiehorizon tot 2033, worst-case 2035. Utrecht Noord-station als bottleneck.<br><br><strong>Industriele context Achterhoek:</strong> Metaalindustrie en automotive toeleveranciers drijven stabiele industriele vraag — voorspelbaarder voor BESS-businesscase dan wind-gerelateerde congestie.",
+grnbox:"<strong>Return intern:</strong> Geen actieve aanvraag. Als FGU-trio (Dodewaard + Lelystad + Doetinchem) dekt Return het gehele FGU-congestiegebied af met één geïntegreerde TenneT-propositie.",
+blubox:"<strong>BESS-logica:</strong> Directe 380 kV-koppeling met Dodewaard (rang 4) maakt FGU-portfolio-TDTR technisch onderbouwbaar. Officieel knelpuntstation = TenneT verplicht hier actief flexoplossingen te zoeken.",
+ambbox:"<strong>Revenue drivers:</strong> (1) Peak-shaving industriele vraagpieken Achterhoek. (2) FGU-portfolio-TDTR met Dodewaard + Lelystad. (3) mFRR. (4) aFRR/FCR. Combinatie met Dodewaard geeft gewogen contractduur 9+ jaar.",
+src:["TenneT projectpagina Dodewaard-Doetinchem 380 kV","TenneT/Liander persbericht jun. 2025 — FGU knelpuntstations","Gelderland Statenbrief netcongestie dec. 2025"]}
+];
+
+/* ═══════════════════════════════════════════
+   BUILD ALL SLIDES INTO CONTAINER
+═══════════════════════════════════════════ */
+const container = document.getElementById('slideContainer');
+
+function makeSlide(id, html) {
+  const div = document.createElement('div');
+  div.className = 'slide';
+  div.id = 's' + id;
+  div.innerHTML = html;
+  container.appendChild(div);
+}
+
+// S1 — Cover
+makeSlide(1, `
+<div class="cv-body">
+  <div class="cv-dots"></div><div class="cv-ac"></div>
+  <div>
+    <div class="cv-ey">Return Development</div>
+    <div class="cv-bd">Strategische Locatieanalyse — Intern vertrouwelijk</div>
+    <div class="cv-ti">Top 15 TenneT-stations<br>voor <em>BESS-ontwikkeling</em></div>
+    <div class="cv-su">Gebaseerd op BESS Developer Map, Return's interne Bankable Netcapaciteit-programma (v5, mrt. 2026), Congestiescan, TenneT officiële projectdata, ACM-besluiten en marktonderzoek (Rabobank, Baringa, Capstone DC).</div>
+  </div>
+  <div class="cv-mt">
+    <div class="cv-mi"><label>Versie</label><span>April 2026</span></div>
+    <div class="cv-mi"><label>Scope</label><span>15 TenneT 380–150 kV stations</span></div>
+    <div class="cv-mi"><label>Intern kader</label><span>Program Bankable Netcapaciteit v5</span></div>
+    <div class="cv-mi"><label>Status</label><span>Strikt vertrouwelijk</span></div>
+  </div>
+</div>`);
+
+// S2 — Context
+makeSlide(2, `
+<div class="sh"><div class="sh-ac"></div>
+  <div style="position:relative"><div class="sh-ey">Context & Methodologie</div><div class="sh-ti">Waarom BESS op TenneT-niveau?</div></div>
+</div>
+<div class="cs-body" style="flex-direction:row;gap:20px">
+  <div style="flex:1;display:flex;flex-direction:column;gap:9px">
+    <p class="tblock">Het Nederlandse net heeft in 2025 de ernstigste TSO-congestie van Europa. De aanvraagwachtlijst telt meer dan 50 GW (TenneT 2024). Slechts 967 Congestion By-pass Contracts afgesloten — minder dan 0,1% van alle grootverbruikers (BCG 2024). BESS-realisatietijd: 6–18 maanden vs. 5–10 jaar voor netverzwaring.</p>
+    <p class="tblock"><strong>Tariefprobleem:</strong> NL firm-tarief HV = €158.860/MW/jaar. Duitsland: &lt;3% van dit niveau voor batterijen. VK: &lt;6%. Dit is de primaire bankability-blokkade voor BESS-projecten in Nederland.</p>
+    <p class="tblock"><strong>TDTR als brug:</strong> ACM-codebesluit van kracht per april 2025, minimaal geldig t/m 2040. 9,1 GW beschikbaar — overboekt met factor 7+. 2,3 GW al vergeven (nov. 2025). Korting ~65% op kW-contractcomponent. Min. contractduur 15 jaar.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px">
+      <div style="display:flex;gap:7px"><div style="width:6px;height:6px;border-radius:50%;background:var(--gn);flex-shrink:0;margin-top:4px"></div><div style="font-size:10.5px"><strong style="font-weight:600;display:block">Congestie-ernst</strong><span style="color:var(--mu);font-size:10px">Wachtlijst MW + kaartscores</span></div></div>
+      <div style="display:flex;gap:7px"><div style="width:6px;height:6px;border-radius:50%;background:var(--gn);flex-shrink:0;margin-top:4px"></div><div style="font-size:10.5px"><strong style="font-weight:600;display:block">TDTR/CSC-contractkansen</strong><span style="color:var(--mu);font-size:10px">Contractzekerheid per station</span></div></div>
+      <div style="display:flex;gap:7px"><div style="width:6px;height:6px;border-radius:50%;background:var(--gn);flex-shrink:0;margin-top:4px"></div><div style="font-size:10.5px"><strong style="font-weight:600;display:block">Offshore wind</strong><span style="color:var(--mu);font-size:10px">MW aangelanden + gepland</span></div></div>
+      <div style="display:flex;gap:7px"><div style="width:6px;height:6px;border-radius:50%;background:var(--gn);flex-shrink:0;margin-top:4px"></div><div style="font-size:10.5px"><strong style="font-weight:600;display:block">Congestiehorizon</strong><span style="color:var(--mu);font-size:10px">Duur = contractduur</span></div></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;width:300px">
+    <div class="sc-card"><div class="sc-num">2<em>.250</em></div><div class="sc-lbl">MW — grootste wachtlijst NL (Dodewaard)</div></div>
+    <div class="sc-card"><div class="sc-num"><em>21</em> GW</div><div class="sc-lbl">offshore wind NL-net gepland t/m 2032</div></div>
+    <div class="sc-card"><div class="sc-num"><em>9,1</em> GW</div><div class="sc-lbl">TDTR restruimte — 7× overboekt nov. 2025</div></div>
+    <div class="sc-card"><div class="sc-num"><em>5–7</em> GW</div><div class="sc-lbl">economisch haalbaar BESS NL in 2030</div></div>
+    <div class="sc-card"><div class="sc-num"><em>158</em>k</div><div class="sc-lbl">€/MW/jaar firm-tarief NL HV — 33× hoger dan DE</div></div>
+    <div class="sc-card"><div class="sc-num"><em>15</em> jr</div><div class="sc-lbl">min. TDTR-contractduur (ACM-codebesluit)</div></div>
+  </div>
+</div>
+<div class="ft"><span class="ftb">Return Development</span><span class="ftc">Strikt vertrouwelijk © Return 2026</span></div>`);
+
+// S3 — Intern kader
+makeSlide(3, `
+<div class="sh"><div class="sh-ac"></div>
+  <div style="position:relative"><div class="sh-ey">Intern — Program Bankable Netcapaciteit v5</div><div class="sh-ti">Return's zes standpunten als basis voor locatieselectie</div></div>
+</div>
+<div class="cs-body" style="flex-direction:row;gap:14px">
+  <div style="display:flex;flex-direction:column;gap:9px;flex:1">
+    <div class="sc-card" style="padding:10px 13px"><div style="font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--gn);font-weight:600;margin-bottom:3px">1 — Capaciteitsmarkt</div><div class="tblock sm">Return steunt invoering van een capaciteitsmarkt als CO₂-vrije opvolger van fossiele regelcapaciteit. Coalitieakkoord jan. 2026: invoering expliciet opgenomen. Vroegste startdatum: 2028. Contractlengtes ≥10–15 jaar vereist voor projectfinanciering.</div></div>
+    <div class="sc-card" style="padding:10px 13px"><div style="font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--gn);font-weight:600;margin-bottom:3px">2 — Flexbehoefte</div><div class="tblock sm">Baringa Q3 2025: NL BESS-capaciteit 3 GW in 2030 vs. TenneT-doel 6,7 GW — verwacht tekort 3,7 GW. Ecorys/ESNL: EU flexvraag groeit ×5 naar 1.608 TWh/jaar. Slechts 0,8 GW operationeel (jul. 2025) van 30 GW in pijplijn.</div></div>
+    <div class="sc-card" style="padding:10px 13px"><div style="font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--gn);font-weight:600;margin-bottom:3px">3 — BESS als actieve capaciteitsvergroter</div><div class="tblock sm">TenneT modelleerde BESS tot jan. 2026 als neutrale netgebruiker in loadflow. TenneT Kennissessie jan. 2025: eigen analyse concludeert "This profile reduces congestion." Return vraagt TenneT om BESS positief te modelleren + CSC-status te formaliseren.</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:9px;flex:1">
+    <div class="sc-card" style="padding:10px 13px"><div style="font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--gn);font-weight:600;margin-bottom:3px">4 — Tariefstructuren</div><div class="tblock sm">NL Firm: €158.860/MW/jaar. NL TDTR: ~€93.240/MW/jaar. DE: &lt;3% van NL. VK: &lt;6%. TDTR biedt 65% korting maar onzekerheid over afroepfrequentie maakt businesscase lastig bankable. Return pleit voor koppeling tarief aan geleverde systeemwaarde.</div></div>
+    <div class="sc-card" style="padding:10px 13px"><div style="font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--gn);font-weight:600;margin-bottom:3px">5 — CSC als verdienmodel</div><div class="tblock sm">Huidig CSC: uitsluitend variabele vergoeding per afroep — geen investeringszekerheid. Return wil: (1) vaste beschikbaarheidsvergoeding, (2) variabele activatievergoeding, (3) contractzekerheid ≥10 jaar. Project Ursa (Eemshaven) = Return's pilot voor reproduceerbaar CSC-model.</div></div>
+    <div class="sc-card" style="padding:10px 13px"><div style="font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--gn);font-weight:600;margin-bottom:3px">6 — VVTR-kansen</div><div class="tblock sm">VVTR financierbaar zodra TenneT transparantie levert: TDTR-dichtheid per station, afroephistorie, contractstatus na opheffing congestie. Return gaat VVTR alleen aan bij aantoonbaar lage TDTR-dichtheid + schriftelijke TenneT-bevestiging + juridisch advies.</div></div>
+  </div>
+</div>
+<div class="ft"><span class="ftb">Return Development</span><span class="ftc">Strikt vertrouwelijk © Return 2026 — Bron: Program Bankable Netcapaciteit v5, mrt. 2026</span></div>`);
+
+// S4 — Ranking
+const rankBody = D.map((s,i) => `<tr style="background:${i%2===0?'var(--gr)':'#fff'};cursor:pointer" onclick="goTo(${i+6})">
+  <td style="padding:4px 8px;font-weight:700;color:var(--gn)">${s.rank}</td>
+  <td style="padding:4px 8px;font-weight:600;color:var(--dk)">${s.name}</td>
+  <td style="padding:4px 8px;color:var(--mu)">${s.prov}</td>
+  <td style="padding:4px 8px;font-weight:500;color:var(--dk)">${s.wl}</td>
+  <td style="padding:4px 8px;color:var(--mu)">${s.hz}</td>
+  <td style="padding:4px 8px;color:var(--mu);font-size:9px">${s.cluster}</td>
+  <td style="padding:4px 8px;font-weight:700;color:var(--gn)">${s.score}</td>
+</tr>`).join('');
+
+makeSlide(4, `
+<div class="sh"><div class="sh-ac"></div>
+  <div style="position:relative"><div class="sh-ey">Rankingsamenvatting</div><div class="sh-ti">Top 15 in één overzicht — klik op een rij om naar die slide te gaan</div></div>
+</div>
+<div class="cs-body" style="padding:10px 26px">
+  <table style="width:100%;border-collapse:collapse;font-size:10px">
+    <thead><tr style="background:var(--dk);color:#fff;text-align:left">
+      <th style="padding:5px 8px">#</th><th style="padding:5px 8px">Station</th><th style="padding:5px 8px">Provincie</th>
+      <th style="padding:5px 8px">Wachtlijst</th><th style="padding:5px 8px">Congestie-horizon</th>
+      <th style="padding:5px 8px">Cluster</th><th style="padding:5px 8px">Score</th>
+    </tr></thead>
+    <tbody>${rankBody}</tbody>
+  </table>
+</div>
+<div class="ft"><span class="ftb">Return Development</span><span class="ftc">Strikt vertrouwelijk © Return 2026</span></div>`);
+
+// S5 — TDTR Kaart
+makeSlide(5, `
+<div class="sh" style="align-items:center">
+  <div class="sh-ac"></div>
+  <div style="position:relative">
+    <div class="sh-ey">Locatievergelijking — TenneT TDTR vs. Return Top 15</div>
+    <div class="sh-ti">TDTR-stations vs. Return BESS-doellocaties</div>
+    <div class="sh-su">TenneT TDTR-kaart 07/04/2026 · Return analyse april 2026 · Kaart: CartoDB / OpenStreetMap</div>
+  </div>
+  <div style="display:flex;gap:6px;flex-shrink:0;position:relative">
+    <button id="btnTDTR" onclick="toggleLayer('tdtr')" class="tog-btn" style="border:1.5px solid #4A90D9;background:#4A90D9;color:#fff">TenneT TDTR</button>
+    <button id="btnRet" onclick="toggleLayer('ret')" class="tog-btn" style="border:1.5px solid var(--gn);background:var(--gn);color:#fff">Return Top 15</button>
+  </div>
+  <div class="sc-bg" style="position:relative"><small>Overlap</small>9/15</div>
+</div>
+<div class="map-body">
+  <div id="map"></div>
+  <div class="map-side">
+    <div style="font-size:8px;text-transform:uppercase;letter-spacing:1px;color:var(--dk);font-weight:600;margin-bottom:4px">Legenda</div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:9px;color:var(--tx);margin-bottom:3px"><div class="leg-dot" style="background:#4A90D9"></div>TenneT TDTR goedgekeurd</div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:9px;color:var(--tx);margin-bottom:3px"><div class="leg-dot" style="background:#67A441"></div>Return Top 15 — TDTR-overlap</div>
+    <div style="display:flex;align-items:center;gap:6px;font-size:9px;color:var(--tx);margin-bottom:6px"><div class="leg-dot" style="background:#F5A623"></div>Return Top 15 — geen TDTR</div>
+    <div class="map-hbl">
+      <div class="map-hlbl">Overlap</div>
+      <div class="map-hval">9 van 15 Return-locaties hebben een goedgekeurd TDTR op of nabij het station</div>
+    </div>
+    <div class="mbox-g"><strong>TDTR-overlap (9)</strong>Eemshaven · Maasvlakte · Geertruidenberg · Delfzijl · Meeden · Lelystad · Beverwijk · Diemen · Borssele</div>
+    <div class="mbox-b"><strong>Geen TDTR (6)</strong>Dodewaard · Eindhoven · Krimpen · Europoort · Tilburg · Doetinchem</div>
+    <div style="font-size:7.5px;color:#bbb;margin-top:auto;padding-top:4px;border-top:1px solid var(--bd)">Scroll om in te zoomen · klik voor details</div>
+  </div>
+</div>
+<div class="ft"><span class="ftb">Return Development</span><span class="ftc">Strikt vertrouwelijk © Return 2026</span></div>`);
+
+// S6–S20 — Stations
+D.forEach((s, i) => {
+  const wrows = s.wind.map(w => `<div class="wi"><div class="wd ${w.t}"></div><span class="wn">${w.n}</span><span class="wm">${w.m}</span><span class="wy">${w.y}</span></div>`).join('');
+  const windSec = s.wind.length
+    ? `<div><div class="slbl">Wind & zon aanlandingen</div><div class="wleg"><div class="wli"><div class="wd op" style="width:5px;height:5px;flex-shrink:0"></div>Oper.</div><div class="wli"><div class="wd bu" style="width:5px;height:5px;flex-shrink:0"></div>Bouw</div><div class="wli"><div class="wd pl" style="width:5px;height:5px;flex-shrink:0"></div>Gepland</div><div class="wli"><div class="wd su" style="width:5px;height:5px;flex-shrink:0"></div>Zon</div></div><div class="wlist">${wrows}</div><div class="wtot">${s.wtot}</div></div>`
+    : `<div><div class="slbl">Duurzame opwek</div><div style="font-size:9.5px;color:var(--mu);padding:3px 0">${s.wtot}</div></div>`;
+  const srcHtml = s.src.map(x => `<div class="srci">• ${x}</div>`).join('');
+  makeSlide(i + 6, `
+<div class="sh"><div class="sh-ac"></div>
+  <div style="position:relative">
+    <div class="sh-ey">Rang ${s.rank} van 15 — ${s.cluster}</div>
+    <div class="sh-ti">${s.name}</div>
+    <div class="sh-su">${s.prov} · ${s.kv} TenneT · ${s.status}</div>
+  </div>
+  <div class="sc-bg" style="position:relative"><small>BESS Score</small>${s.score}</div>
+</div>
+<div class="s3col">
+  <div class="sc1">
+    <div class="mrow">
+      <div class="mb"><div class="mv">${s.wl}</div><div class="ml">Wachtlijst</div></div>
+      <div class="mb"><div class="mv">${s.piek}</div><div class="ml">Piek overbelasting</div></div>
+      <div class="mb"><div class="mv">${s.flex}</div><div class="ml">Flex vraag TenneT</div></div>
+      <div class="mb"><div class="mv">${s.hz}</div><div class="ml">Congestiehorizon</div></div>
+    </div>
+    ${windSec}
+    <div class="tblock sm" style="border-top:1px solid var(--bd);padding-top:7px;flex:1;overflow:hidden">${s.col1}</div>
+  </div>
+  <div class="sc2"><div class="tblock sm" style="flex:1;overflow:hidden">${s.col2}</div></div>
+  <div class="sc3">
+    <div class="hbl"><div class="hlbl">Congestiehorizon</div><div class="hval">${s.hz}</div></div>
+    <div class="ctag">${s.cluster}</div>
+    <div class="grnbox"><strong>Return intern inzicht</strong>${s.grnbox}</div>
+    <div class="blubox"><strong>BESS-logica</strong>${s.blubox}</div>
+    <div class="ambbox"><strong>Revenue drivers</strong>${s.ambbox}</div>
+    <div class="srcbl"><div class="srclbl">Bronnen</div>${srcHtml}</div>
+  </div>
+</div>
+<div class="ft"><span class="ftb">Return Development</span><span class="ftc">Strikt vertrouwelijk © Return 2026</span></div>`);
+});
+
+// S21 — Bronnen
+makeSlide(21, `
+<div class="sh"><div class="sh-ac"></div>
+  <div style="position:relative"><div class="sh-ey">Verantwoording</div><div class="sh-ti">Geraadpleegde bronnen</div></div>
+</div>
+<div class="cs-body" style="flex-direction:row;gap:16px;padding:12px 26px 10px">
+  <div style="flex:1">
+    <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--gn);font-weight:600;margin-bottom:5px;border-bottom:1px solid var(--gp);padding-bottom:3px">Intern Return</div>
+    <div class="srci">• Program Bankable Netcapaciteit v5 (Paul, Britt, Chris, Dominique, Jurriaan) — mrt. 2026</div>
+    <div class="srci">• Return Congestiescan Analysis (251009) — bijgewerkt feb. 2026</div>
+    <div class="srci">• BESS Developer Map (hatsa026.github.io) — congestiedata TenneT stations 2025</div>
+    <div class="srci">• Project Ursa / Eemshaven CSC-pilotdocumentatie — intern Return</div>
+    <div class="srci">• Project Electra (Oldenzaal) — TenneT loadflow-methodiek 2023</div>
+    <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--gn);font-weight:600;margin-bottom:5px;border-bottom:1px solid var(--gp);padding-bottom:3px;margin-top:10px">TenneT & Regulatoren</div>
+    <div class="srci">• TenneT BESS Positiepaper aug. 2024</div>
+    <div class="srci">• TenneT Maasvlakte Amaliahaven projectpagina + persbericht sep. 2024</div>
+    <div class="srci">• TenneT TDTR-toewijzing persbericht nov. 2025 (9,1 GW, 57 partijen)</div>
+    <div class="srci">• TenneT persbericht jun. 2025 — FGU-vertragingen (2029→2033/2035)</div>
+    <div class="srci">• TenneT congestieonderzoek Zuid-Holland dec. 2025</div>
+    <div class="srci">• TenneT/Stedin Herijkingsrapport Rotterdam haven okt. 2025</div>
+    <div class="srci">• TenneT Kennissessie jan. 2025 — BESS "reduces congestion"</div>
+    <div class="srci">• TenneT projectpagina Dodewaard-Doetinchem 380 kV opwaardering</div>
+    <div class="srci">• TenneT offshore projectenportfolio 2025</div>
+    <div class="srci">• ACM Codebesluit TDTR (ATR85) april 2025</div>
+    <div class="srci">• Gelderland Statenbrief netcongestie dec. 2025</div>
+  </div>
+  <div style="flex:1">
+    <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--gn);font-weight:600;margin-bottom:5px;border-bottom:1px solid var(--gp);padding-bottom:3px">Marktprecedenten</div>
+    <div class="srci">• GIGA Storage — Leopard financial close jun. 2025 (300 MW/1.200 MWh, €300 mln)</div>
+    <div class="srci">• GIGA Storage / Vattenfall — tolling agreement 100 MW Leopard dec. 2025</div>
+    <div class="srci">• TenneT / GIGA Storage — eerste TDTR-contract aug. 2024</div>
+    <div class="srci">• InfraVia Capital — Leopard investment announcement jun. 2025</div>
+    <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--gn);font-weight:600;margin-bottom:5px;border-bottom:1px solid var(--gp);padding-bottom:3px;margin-top:10px">Marktonderzoek</div>
+    <div class="srci">• Rabobank RaboResearch — Backup Power for Europe Part 6 2025</div>
+    <div class="srci">• Baringa Q3 2025 Reference Case — NL BESS 3 GW 2030 vs. doel 6,7 GW</div>
+    <div class="srci">• Capstone DC — Europe's Battery Storage Edge nov. 2025</div>
+    <div class="srci">• Ecorys/ESNL Marktonderzoek Energieopslag 2025 — EU flex ×5</div>
+    <div class="srci">• BCG Congestion Management NL 2024 — slechts 967 CBCs afgesloten</div>
+    <div class="srci">• Enspired — BESS in the Netherlands 2025/2026</div>
+    <div class="srci">• Energy Storage News okt. 2025 — 6 GW Dutch batteries grid access</div>
+    <div class="srci">• Aurora Energy Research — European BESS Revenue Outlook okt. 2025</div>
+    <div class="srci">• Stedin / Liander / Enexis congestierapporten per provincie 2024–2025</div>
+    <div style="background:var(--gg);border-radius:4px;padding:7px 10px;margin-top:8px">
+      <div style="font-size:9px;color:#1e3a0f;line-height:1.5"><strong>Disclaimer:</strong> MW-cijfers zijn indicatief op basis van meest recente openbare rapportages. Return dient voor investeringsbeslissingen onafhankelijk juridisch en technisch advies in te winnen.</div>
+    </div>
+  </div>
+</div>
+<div class="ft"><span class="ftb">Return Development</span><span class="ftc">Strikt vertrouwelijk © Return 2026</span></div>`);
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+// Collect all slides AFTER they are all built
+const allSlides = Array.from(document.querySelectorAll('.slide'));
+const TOT = allSlides.length;
+let cur = 1;
+
+// IDs in order: 1,2,3,4,5,6..20,21
+const slideIDs = allSlides.map(s => parseInt(s.id.slice(1)));
+
+function getIdx(n) { return slideIDs.indexOf(n); }
+
+function goTo(n) {
+  allSlides.forEach(s => s.classList.remove('on'));
+  const el = document.getElementById('s' + n);
+  if (el) el.classList.add('on');
+  cur = n;
+  const idx = getIdx(n);
+  document.getElementById('ct').textContent = `${idx + 1} / ${TOT}`;
+  document.getElementById('pb').disabled = idx === 0;
+  document.getElementById('nb2').disabled = idx === TOT - 1;
+  buildQnav();
+  if (n === 5 && !mapInit) setTimeout(initMap, 80);
+}
+
+function go(d) {
+  const idx = getIdx(cur);
+  const newIdx = Math.max(0, Math.min(TOT - 1, idx + d));
+  goTo(slideIDs[newIdx]);
+}
+
+const navLabels = ['Cover','Context','Intern kader','Ranking','TDTR-kaart',
+  ...D.map(s => `${s.rank}. ${s.name.split('/')[0].split('—')[0].split('(')[0].trim().split(' ').slice(0,2).join(' ')}`),
+  'Bronnen'];
+
+function buildQnav() {
+  const qn = document.getElementById('qnav');
+  qn.innerHTML = '';
+  slideIDs.forEach((id, i) => {
+    const b = document.createElement('button');
+    b.className = 'qb' + (id === cur ? ' act' : '');
+    b.textContent = navLabels[i] || id;
+    b.onclick = () => goTo(id);
+    qn.appendChild(b);
+  });
+}
+
+// Start on slide 1
+goTo(1);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+});
+
+/* ═══════════════════════════════════════════
+   MAP
+═══════════════════════════════════════════ */
+let mapInit = false;
+let tdtrGroup, retGroup, leafMap;
+const layerOn = { tdtr: true, ret: true };
+
+function initMap() {
+  if (mapInit) return;
+  mapInit = true;
+  leafMap = L.map('map', { center: [52.3, 5.3], zoom: 7, zoomControl: true, scrollWheelZoom: true, attributionControl: false });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 14, subdomains: 'abcd' }).addTo(leafMap);
+  L.control.attribution({ prefix: '© CartoDB © OpenStreetMap' }).addTo(leafMap);
+
+  const mkIcon = (color, label, sz) => L.divIcon({
+    className: '',
+    html: `<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:${color};border:2px solid rgba(255,255,255,0.95);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:${sz < 20 ? 6 : 8}px;font-weight:700;color:${color === '#A3D087' ? '#162645' : '#fff'};box-shadow:0 1px 6px rgba(0,0,0,0.35)">${label}</div>`,
+    iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2]
+  });
+
+  const tdtrData = [
+    {n:'Eemshaven Midden',lat:53.430,lng:6.840},{n:'Weiwerd (Delfzijl)',lat:53.303,lng:6.937},
+    {n:'Meeden',lat:53.133,lng:6.833},{n:'Beilen',lat:52.862,lng:6.512},
+    {n:'Bergum',lat:53.205,lng:5.988},{n:'Louwsmeer',lat:53.108,lng:5.838},
+    {n:'Bolsward',lat:53.060,lng:5.525},{n:'Oudehaske',lat:52.988,lng:5.903},
+    {n:'Zwolle Hessenweg',lat:52.530,lng:6.068},{n:'Hengelo Weideweg',lat:52.258,lng:6.802},
+    {n:'Westermeerdijk',lat:52.699,lng:5.742},{n:'Lelystad 380',lat:52.505,lng:5.453},
+    {n:'Dronten Olsterpad',lat:52.508,lng:5.753},{n:'Zeewolde',lat:52.329,lng:5.540},
+    {n:'Wijdewormer',lat:52.517,lng:4.921},{n:'Velsen',lat:52.456,lng:4.643},
+    {n:'Vijfhuizen',lat:52.352,lng:4.685},{n:'Diemen',lat:52.344,lng:4.968},
+    {n:'Zevenhuizen',lat:51.960,lng:4.528},{n:'Maasvlakte',lat:51.958,lng:4.018},
+    {n:'Borssele',lat:51.423,lng:3.718},{n:'Alblasserdam',lat:51.862,lng:4.660},
+    {n:'Geertruidenberg 150',lat:51.698,lng:4.835},{n:'Geertruidenberg 380',lat:51.704,lng:4.842},
+    {n:'Maasbracht',lat:51.150,lng:5.895},
+  ];
+
+  const retData = [
+    {r:1,n:'Maasvlakte',lat:51.958,lng:4.020,match:true,score:'10/10',wl:'2.068 MW',hz:'tot 2030'},
+    {r:2,n:'Eemshaven 380 kV',lat:53.448,lng:6.855,match:true,score:'10/10',wl:'1.100 MW',hz:'tot 2032'},
+    {r:3,n:'Borssele',lat:51.420,lng:3.720,match:true,score:'10/10',wl:'300 MW',hz:'2029–2030'},
+    {r:4,n:'Dodewaard',lat:51.900,lng:5.650,match:false,score:'9/10',wl:'2.250 MW',hz:'tot 2033–2035'},
+    {r:5,n:'Geertruidenberg',lat:51.702,lng:4.840,match:true,score:'10/10',wl:'1.200 MW',hz:'tot 2027+2032'},
+    {r:6,n:'Eindhoven',lat:51.442,lng:5.480,match:false,score:'9/10',wl:'1.400 MW',hz:'tot 2027'},
+    {r:7,n:'Beverwijk',lat:52.492,lng:4.660,match:true,score:'10/10',wl:'400 MW',hz:'tot 2027'},
+    {r:8,n:'Diemen',lat:52.342,lng:4.970,match:true,score:'9/10',wl:'700 MW',hz:'tot 2029'},
+    {r:9,n:'Krimpen a/d IJssel',lat:51.916,lng:4.596,match:false,score:'9/10',wl:'800 MW',hz:'tot 2028'},
+    {r:10,n:'Europoort 150 kV',lat:51.945,lng:4.035,match:false,score:'9/10',wl:'1.200 MW',hz:'tot 2032'},
+    {r:11,n:'Lelystad',lat:52.490,lng:5.470,match:true,score:'9/10',wl:'700 MW',hz:'tot 2031–2035'},
+    {r:12,n:'Tilburg – De Spinder',lat:51.560,lng:5.085,match:false,score:'9/10',wl:'900 MW',hz:'tot 2027'},
+    {r:13,n:'Delfzijl/Weiwerd',lat:53.330,lng:6.932,match:true,score:'10/10',wl:'800 MW',hz:'tot 2032'},
+    {r:14,n:'Meeden',lat:53.130,lng:6.820,match:true,score:'8/10',wl:'400 MW',hz:'tot 2032'},
+    {r:15,n:'Doetinchem',lat:51.965,lng:6.290,match:false,score:'9/10',wl:'1.100 MW',hz:'tot 2033–2035'},
+  ];
+
+  tdtrGroup = L.layerGroup();
+  tdtrData.forEach(s => {
+    L.marker([s.lat, s.lng], { icon: mkIcon('#4A90D9', '', 14) })
+      .bindPopup(`<div style="font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:#4A90D9;font-weight:600;margin-bottom:2px">TenneT TDTR</div><div style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#162645">${s.n}</div>`)
+      .addTo(tdtrGroup);
+  });
+
+  retGroup = L.layerGroup();
+  retData.forEach(s => {
+    const col = s.match ? '#67A441' : '#F5A623';
+    L.marker([s.lat, s.lng], { icon: mkIcon(col, s.r, 22) })
+      .bindPopup(`<div style="font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:#67A441;font-weight:600;margin-bottom:2px">Rang ${s.r} van 15</div><div style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#162645;margin-bottom:3px">${s.n}</div><div style="font-size:10px;color:#444">Score: <b>${s.score}</b> &nbsp;·&nbsp; Wachtlijst: <b>${s.wl}</b></div><div style="font-size:10px;color:#444">Horizon: <b>${s.hz}</b></div>`)
+      .addTo(retGroup);
+  });
+
+  tdtrGroup.addTo(leafMap);
+  retGroup.addTo(leafMap);
+}
+
+function toggleLayer(which) {
+  if (!mapInit) return;
+  layerOn[which] = !layerOn[which];
+  const grp = which === 'tdtr' ? tdtrGroup : retGroup;
+  const btn = document.getElementById(which === 'tdtr' ? 'btnTDTR' : 'btnRet');
+  if (layerOn[which]) { grp.addTo(leafMap); btn.classList.remove('off'); }
+  else { leafMap.removeLayer(grp); btn.classList.add('off'); }
+}
+</script>
+</body>
+</html>
